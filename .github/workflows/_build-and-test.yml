@@ -1,0 +1,63 @@
+name: _ build and test
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: the lab folder with requirements, tests/ and the Dockerfile
+        required: true
+        type: string
+      python-version:
+        required: false
+        default: '3.12'
+        type: string
+      image:
+        description: the image name, without a tag
+        required: true
+        type: string
+    outputs:
+      tests:
+        description: how many tests passed
+        value: ${{ jobs.test.outputs.tests }}
+      digest:
+        description: the image we built, by digest
+        value: ${{ jobs.image.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.run.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/install-deps
+        with:
+          python-version: ${{ inputs.python-version }}
+          working-directory: ${{ inputs.working-directory }}
+      - id: run
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          set -o pipefail
+          python -m pytest tests -q | tee out.txt
+          echo "tests=$(grep -oE '[0-9]+ passed' out.txt | head -1)" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.working-directory }}
+          push: false
+          tags: ${{ inputs.image }}:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
