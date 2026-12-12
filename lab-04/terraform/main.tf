@@ -45,6 +45,7 @@ resource "docker_image" "nginx" {
 resource "docker_container" "db" {
   name  = "${var.name}-db"
   image = docker_image.postgres.image_id
+  restart = "unless-stopped"
 
   networks_advanced {
     name = docker_network.stack.name
@@ -76,6 +77,7 @@ resource "docker_container" "web" {
   name     = "${var.name}-web-${count.index}"
   hostname = "web-${count.index}"
   image    = docker_image.nginx.image_id
+  restart = "unless-stopped"
 
   networks_advanced {
     name = docker_network.stack.name
@@ -98,6 +100,7 @@ resource "docker_container" "web" {
 resource "docker_container" "proxy" {
   name  = "${var.name}-proxy"
   image = docker_image.nginx.image_id
+  restart = "unless-stopped"
 
   networks_advanced {
     name = docker_network.stack.name
