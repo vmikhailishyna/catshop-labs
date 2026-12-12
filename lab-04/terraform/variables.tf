@@ -31,3 +31,8 @@ variable "replicas" {
     error_message = "One copy is not redundancy."
   }
 }
+
+variable "public_url" {
+  type        = string
+  description = "Where the stack answers from outside. The workflow sets TF_VAR_public_url."
+}

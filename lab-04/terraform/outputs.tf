@@ -1,6 +1,6 @@
 output "url" {
-  description = "Where the proxy answers."
-  value       = "http://${var.bind_ip}:${var.port}"
+  description = "Where the stack answers from outside."
+  value       = var.public_url
 }
 
 output "backends" {
