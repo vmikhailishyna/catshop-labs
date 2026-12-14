@@ -66,5 +66,5 @@ jobs:
           load: true
           tags: ${{ inputs.image }}:${{ github.sha }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ inputs.working-directory }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.working-directory }}
