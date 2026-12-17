@@ -62,12 +62,6 @@ resource "docker_container" "db" {
     "POSTGRES_PASSWORD=${random_password.db.result}",
   ]
 
-  healthcheck {
-    test     = ["CMD-SHELL", "pg_isready -U catshop -d catshop"]
-    interval = "3s"
-    timeout  = "3s"
-    retries  = 20
-  }
 }
 
 # ONE resource, var.replicas copies. nginx answers /health and /whoami itself.
@@ -89,8 +83,8 @@ resource "docker_container" "web" {
       server {
           listen 80;
           default_type text/plain;
-          location = /health { return 200 "ok\n"; }
-          location = /whoami { return 200 "$hostname\n"; }
+          location ~ /health$ { return 200 "ok\n"; }
+          location ~ /whoami$ { return 200 "$hostname\n"; }
       }
     EOT
   }

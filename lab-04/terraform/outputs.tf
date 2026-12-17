@@ -1,6 +1,6 @@
 output "url" {
   description = "Where the stack answers from outside."
-  value       = var.public_url
+  value       = var.public_url != "" ? var.public_url : "http://${var.bind_ip}:${var.port}"
 }
 
 output "backends" {

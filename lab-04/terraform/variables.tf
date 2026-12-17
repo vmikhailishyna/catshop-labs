@@ -35,4 +35,5 @@ variable "replicas" {
 variable "public_url" {
   type        = string
   description = "Where the stack answers from outside. The workflow sets TF_VAR_public_url."
+  default     = ""
 }
