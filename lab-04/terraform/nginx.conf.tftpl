@@ -1,0 +1,27 @@
+upstream catshop {
+%{ for b in backends ~}
+    server ${b}:80;
+%{ endfor ~}
+}
+
+server {
+    listen 80;
+
+    add_header X-Served-By $upstream_addr always;
+
+    location / {
+        proxy_pass http://catshop;
+
+        proxy_set_header Host            $host;
+        proxy_set_header X-Real-IP       $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        # a failed copy is skipped instead of handing the caller a 502
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+
+        # short enough that the retry happens inside the request
+        proxy_connect_timeout 2s;
+        proxy_read_timeout    5s;
+    }
+}
