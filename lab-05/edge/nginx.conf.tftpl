@@ -15,6 +15,13 @@ server {
     }
 
 %{ for env in envs ~}
+    location ~ ^/${env}/metrics {
+        if ($http_x_forwarded_for != "") { return 403; }
+        set $backend ${env}-proxy;
+        rewrite ^/${env}/(.*)$ /$1 break;
+        proxy_pass http://$backend:80;
+    }
+
     location /${env}/ {
         set $backend ${env}-proxy;
         # proxy_pass with a variable does not strip the prefix by itself
