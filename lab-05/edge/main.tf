@@ -37,6 +37,6 @@ resource "docker_container" "edge" {
 
   upload {
     file    = "/etc/nginx/conf.d/default.conf"
-    content = templatefile("${path.module}/edge.conf.tftpl", { envs = var.envs })
+    content = templatefile("${path.module}/nginx.conf.tftpl", { envs = var.envs })
   }
 }

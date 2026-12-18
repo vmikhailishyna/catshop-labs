@@ -83,8 +83,11 @@ resource "docker_container" "proxy" {
 
   upload {
     file = "/etc/nginx/conf.d/default.conf"
-    content = templatefile("${path.module}/proxy.conf.tftpl", {
+    content = templatefile("${path.module}/nginx.conf.tftpl", {
       backends = docker_container.app[*].name
     })
+  }
+  lifecycle {
+    replace_triggered_by = [docker_container.app]
   }
 }
